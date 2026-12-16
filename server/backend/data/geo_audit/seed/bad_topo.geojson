@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "自相交拓扑异常红线",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "project_name": "拓扑自相交待修复地块",
+        "parcel_id": "P-ERR-TOPO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.368,
+              30.501
+            ],
+            [
+              114.39,
+              30.515
+            ],
+            [
+              114.39,
+              30.501
+            ],
+            [
+              114.368,
+              30.515
+            ],
+            [
+              114.368,
+              30.501
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

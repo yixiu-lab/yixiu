@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "光谷东拟选址红线（正常样例）",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "project_name": "光谷东智能制造产业园一期",
+        "parcel_id": "P-001"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.37,
+              30.499
+            ],
+            [
+              114.392,
+              30.499
+            ],
+            [
+              114.392,
+              30.517
+            ],
+            [
+              114.37,
+              30.517
+            ],
+            [
+              114.37,
+              30.499
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

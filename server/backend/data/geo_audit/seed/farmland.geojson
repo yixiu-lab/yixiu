@@ -1,0 +1,42 @@
+{
+  "type": "FeatureCollection",
+  "name": "永久基本农田",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_type": "farmland",
+        "layer_name": "永久基本农田",
+        "land_class": "优质水田保护片区",
+        "protection_level": "严格保护"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.362,
+              30.494
+            ],
+            [
+              114.381,
+              30.494
+            ],
+            [
+              114.381,
+              30.506
+            ],
+            [
+              114.362,
+              30.506
+            ],
+            [
+              114.362,
+              30.494
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

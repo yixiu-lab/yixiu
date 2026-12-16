@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "轴顺序颠倒测试红线",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "project_name": "轴顺序异常地块",
+        "parcel_id": "P-ERR-AXIS"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              30.5,
+              114.372
+            ],
+            [
+              30.5,
+              114.388
+            ],
+            [
+              30.514,
+              114.388
+            ],
+            [
+              30.514,
+              114.372
+            ],
+            [
+              30.5,
+              114.372
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

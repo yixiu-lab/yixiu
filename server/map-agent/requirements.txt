@@ -1,0 +1,10 @@
+# 地图智能体独立运行依赖（固定到 2026-12-16 最新稳定版本）
+fastapi==0.168.1
+uvicorn==0.57.0
+langchain==1.7.0
+langchain-openai==1.8.10
+langchain-core==1.9.5
+langchain-community==0.4.2
+python-dotenv==1.2.4
+pydantic==2.14.4
+typing-extensions==4.16.0

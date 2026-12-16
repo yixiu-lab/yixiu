@@ -1,0 +1,117 @@
+{
+  "type": "FeatureCollection",
+  "name": "压占冲突红斑",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "constraint_key": "eco_redline",
+        "constraint_name": "生态保护红线",
+        "land_class": "东湖水源涵养生态区",
+        "protection_level": "一级管控",
+        "overlap_area_m2": 851295.22
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.39200000000001,
+              30.516999999999992
+            ],
+            [
+              114.39200000000001,
+              30.512000203962558
+            ],
+            [
+              114.376,
+              30.512000000000018
+            ],
+            [
+              114.376,
+              30.517000407897058
+            ],
+            [
+              114.39200000000001,
+              30.516999999999992
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "constraint_key": "farmland",
+        "constraint_name": "永久基本农田",
+        "land_class": "优质水田保护片区",
+        "protection_level": "严格保护",
+        "overlap_area_m2": 819445.84
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.37,
+              30.498999999999956
+            ],
+            [
+              114.37,
+              30.50600037396236
+            ],
+            [
+              114.381,
+              30.505999999999958
+            ],
+            [
+              114.381,
+              30.499000514247896
+            ],
+            [
+              114.37,
+              30.498999999999956
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "constraint_key": "forest",
+        "constraint_name": "公益林地",
+        "land_class": "国家级公益林",
+        "protection_level": "二级管控",
+        "overlap_area_m2": 266055.8
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.39200000000001,
+              30.498999999999956
+            ],
+            [
+              114.387,
+              30.49900036124851
+            ],
+            [
+              114.387,
+              30.503999999999976
+            ],
+            [
+              114.39200000000001,
+              30.504000233732945
+            ],
+            [
+              114.39200000000001,
+              30.498999999999956
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

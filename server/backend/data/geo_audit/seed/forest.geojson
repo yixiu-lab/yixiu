@@ -1,0 +1,42 @@
+{
+  "type": "FeatureCollection",
+  "name": "公益林地",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_type": "forest",
+        "layer_name": "公益林地",
+        "land_class": "国家级公益林",
+        "protection_level": "二级管控"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.387,
+              30.493
+            ],
+            [
+              114.403,
+              30.493
+            ],
+            [
+              114.403,
+              30.504
+            ],
+            [
+              114.387,
+              30.504
+            ],
+            [
+              114.387,
+              30.493
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

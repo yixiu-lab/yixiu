@@ -1,0 +1,42 @@
+{
+  "type": "FeatureCollection",
+  "name": "生态保护红线",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_type": "eco_redline",
+        "layer_name": "生态保护红线",
+        "land_class": "东湖水源涵养生态区",
+        "protection_level": "一级管控"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.376,
+              30.512
+            ],
+            [
+              114.395,
+              30.512
+            ],
+            [
+              114.395,
+              30.525
+            ],
+            [
+              114.376,
+              30.525
+            ],
+            [
+              114.376,
+              30.512
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "光谷东拟选址红线（正常样例）",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "land_class": "项目原始红线",
+        "area_m2": 4214101.51
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.37,
+              30.499
+            ],
+            [
+              114.392,
+              30.499
+            ],
+            [
+              114.392,
+              30.517
+            ],
+            [
+              114.37,
+              30.517
+            ],
+            [
+              114.37,
+              30.499
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

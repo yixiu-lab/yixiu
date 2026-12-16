@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "name": "压占冲突红斑",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "constraint_key": "eco_redline",
+        "constraint_name": "生态保护红线",
+        "land_class": "东湖水源涵养生态区",
+        "protection_level": "一级管控",
+        "overlap_area_m2": 75238.94
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.39,
+              30.514999999999997
+            ],
+            [
+              114.39,
+              30.512000297445415
+            ],
+            [
+              114.38528587612366,
+              30.51200038329736
+            ],
+            [
+              114.39,
+              30.514999999999997
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "constraint_key": "farmland",
+        "constraint_name": "永久基本农田",
+        "land_class": "优质水田保护片区",
+        "protection_level": "严格保护",
+        "overlap_area_m2": 209052.81
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.36800000000001,
+              30.501
+            ],
+            [
+              114.36800000000001,
+              30.50600033146666
+            ],
+            [
+              114.37585725168152,
+              30.506000302843056
+            ],
+            [
+              114.36800000000001,
+              30.501
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "constraint_key": "forest",
+        "constraint_name": "公益林地",
+        "land_class": "国家级公益林",
+        "protection_level": "二级管控",
+        "overlap_area_m2": 65303.29
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.387,
+              30.502909317954302
+            ],
+            [
+              114.387,
+              30.503999999999976
+            ],
+            [
+              114.39,
+              30.50400016573787
+            ],
+            [
+              114.39,
+              30.500999999999994
+            ],
+            [
+              114.387,
+              30.502909317954302
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
