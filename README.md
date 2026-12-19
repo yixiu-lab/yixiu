@@ -1,5 +1,19 @@
 # 一休系统
 
+## 当前 GIS 版本：光域 · 光伏选址内部预审
+
+双击项目根目录的 **启动光域.cmd**，浏览器访问 **http://127.0.0.1:5000**。再次启动会复用正在运行的服务，停止请双击 **停止光域.cmd**；关闭浏览器不会删除项目或停止服务。首次准备环境需要联网安装依赖，安装完成后正常 GIS 分析与本地图显示不依赖网络。
+
+当前网页为 `frontend/src/PvWorkbench.vue`，专用服务入口为 `server/backend/pv_app.py`，由同一地址提供网页及接口。工作区为 **项目总览 / 数据预检 / 空间方案 / 影像研判 / 复核成果**。空间方案支持修订红线再审；影像研判包含真实案例、自动/手动工具链、问题清单、内部处置和完整证据包。不需要启动旧 MySQL、Docker、视觉模型或额外前端服务。
+
+启动条件、完整操作流程、天工工具能力、数据口径和备份方式见 [光伏预审使用说明](docs/architecture/PV_REVIEW_GUIDE.md)，本轮检查见 [改造与验收记录](docs/architecture/COMPETITION_REVIEW.md)。
+
+真实案例的分析、数据来源及能力边界见 [遥感扩展说明](docs/architecture/REMOTE_SENSING_EXTENSION.md)。
+
+本机已生成可直接阅览的 [天岗湖案例报告](artifacts/tiangang/report.html)、[专题图 PDF](artifacts/tiangang/thematic.pdf) 和 [完整影像证据包](artifacts/tiangang/evidence.zip)，使用口径与复现路径见 [案例材料说明](artifacts/tiangang/README.md)。
+
+以下内容为原一休系统的历史结构和开发说明；运行当前 GIS 版本请使用上面的入口。
+
 一休是 Vue 前端、Flask 后端和 MySQL 数据库组成的 AI 协作系统。本文记录代码包结构、运行入口和依赖锁定方式。
 
 ## 目录结构
@@ -31,7 +45,7 @@
 
 前端 `package-lock.json` 锁定 npm 依赖。后端、地图智能体和外卖模块分别使用相邻目录中的 `requirements.lock.txt`，所有版本和制品哈希均已固定。
 
-## 本地启动
+## 历史统一服务启动（当前 GIS 版无需使用）
 
 先在项目根目录复制 `.env.example` 为 `.env`，再填入强密码和所需 API 密钥。不要把真实密钥提交到代码包。
 

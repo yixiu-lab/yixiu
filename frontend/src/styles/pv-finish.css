@@ -1,0 +1,303 @@
+/* A light surveying-workbench finish. Decoration never covers maps or data. */
+.workbench {
+  --finish-blue: #367b96;
+  --finish-teal: #459e9b;
+  --finish-line: #d8e7ec;
+  background:
+    radial-gradient(ellipse at 95% 8%, #d9eeef70, transparent 45%),
+    radial-gradient(ellipse at 0 65%, #e2eef75c, transparent 50%),
+    linear-gradient(180deg, #f7fbfd, #eef5f7 70%, #f3f7f9);
+}
+.workbench .app-header {
+  background: #fbfdfeef;
+  border-bottom-color: #d3e4ec;
+  box-shadow: 0 3px 18px #42677e04;
+}
+.workbench .app-header nav {
+  background: #edf4f7;
+  border-color: #dce8ee;
+  box-shadow: inset 0 1px 2px #fff;
+}
+.workbench .app-header nav button.active {
+  color: #286e89;
+  background: #fff;
+  box-shadow: 0 2px 9px #2c658312, inset 0 -2px 0 #61a6b0;
+}
+.workbench .page-context-bar {
+  background-image:
+    radial-gradient(#72a6b424 .7px, transparent .7px),
+    linear-gradient(110deg, #f9fcfecc 30%, #eaf5f470);
+  background-size: 14px 14px, auto;
+  border-bottom-color: #d7e6eb;
+}
+.workbench .page-context-heading h1 { color: #254b63; font-weight: 620; }
+.workbench .page-context-heading .kicker { color: #668f9b; }
+.workbench .project-context-select select {
+  background-color: #ffffffed;
+  border-color: #cbdfe7;
+  box-shadow: 0 2px 7px #2a617a04;
+}
+.workbench .panel,
+.workbench .map-panel {
+  border: 1px solid var(--finish-line);
+  background: linear-gradient(145deg, #fff 65%, #f8fcfd);
+  box-shadow: 0 5px 20px #294b6505, 0 1px 2px #294b6503;
+  border-radius: 14px;
+}
+.workbench .panel-heading > svg {
+  color: #4c8e9f;
+  stroke-width: 1.65;
+}
+.workbench .panel-heading h2,
+.workbench .section-head h2 { color: #31566b; }
+.workbench .panel-heading .chip {
+  background: #eff7f8;
+  border-color: #dcebee;
+  color: #60828f;
+}
+.workbench .overview-summary article {
+  background: linear-gradient(115deg, #fff 55%, #f1f8fa);
+  border-color: #d7e7ed;
+  box-shadow: 0 3px 12px #305f7904;
+}
+.workbench .overview-summary article:after {
+  width: 62px;
+  height: 36px;
+  background: linear-gradient(135deg, transparent, #d9eeed75);
+}
+.workbench .overview-summary article > svg { color: #5c969f; }
+.workbench .overview-summary strong,
+.workbench .metric-card strong { font-variant-numeric: tabular-nums; }
+.workbench .project-facts { border-color: #e1edf0; }
+.workbench .mission-flow i {
+  border-color: #cfe3e9;
+  background: #f8fcfd;
+}
+.workbench .mission-flow .done i {
+  color: #358c91;
+  background: #eaf6f5;
+  border-color: #c7e5e1;
+}
+.workbench .todo-action:hover {
+  background: #f0f8fa;
+  border-color: #d7e9ef;
+}
+.workbench .todo-action:hover > svg { color: #398f9a; transform: translateX(2px); }
+.workbench .todo-action > svg { transition: transform .16s ease; }
+.workbench button { transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .12s ease; }
+.workbench button:hover:not(:disabled) {
+  border-color: #a9cdd7;
+  background-color: #f0f8fa;
+  box-shadow: 0 3px 9px #376b8010;
+}
+.workbench button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 3px #264b6510; }
+.workbench button.primary {
+  background: linear-gradient(115deg, #3d839b, #34758d);
+  border-color: #367a93;
+  box-shadow: 0 3px 8px #31708818, inset 0 1px 0 #ffffff25;
+}
+.workbench button.primary:hover:not(:disabled) {
+  background: linear-gradient(115deg, #367b94, #2d6d86);
+  box-shadow: 0 4px 12px #31708820;
+}
+.workbench input:focus,
+.workbench select:focus,
+.workbench textarea:focus {
+  border-color: #79b4bd;
+  box-shadow: 0 0 0 3px #80bdc51c;
+}
+.workbench .dropzone {
+  background: linear-gradient(145deg, #f8fcfe, #f0f8f8);
+  border-color: #bad6df;
+}
+.workbench .atlas-toolbar {
+  background: #f6fafbdd;
+  border-color: #dfebee;
+}
+.workbench .scheme-strip,
+.workbench .archive-overview,
+.workbench .scope-callout,
+.workbench .frozen-plan {
+  background: linear-gradient(110deg, #eef7f9, #f7fbfc);
+  border-color: #d6e8ed;
+}
+.workbench .case-subnav button.active { color: #297a8d; }
+.workbench .case-subnav button.active:after {
+  background: linear-gradient(90deg, #438fa7, #7abcb3);
+  border-radius: 2px;
+}
+.workbench .tool-trace li > span {
+  border-color: #d1e7e9;
+}
+.workbench table { font-variant-numeric: tabular-nums; }
+.workbench th { background: #f2f8fa; color: #5d7c8d; }
+.workbench tbody tr:hover { background: #f3f9fb; }
+.workbench .agent-launcher {
+  background: #fbfefef5;
+  border-color: #cbE2e7;
+  box-shadow: 0 5px 22px #356b7e10;
+}
+.workbench .bot-symbol { background: #eaf6f5; color: #418b99; }
+.workbench .agent-drawer { background: #f9fdfd; border-color: #cfe2e8; }
+.workbench .login-shell {
+  background: radial-gradient(ellipse at 85% 20%, #dceef0, transparent 60%), #f0f6f9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbench button, .workbench .todo-action > svg { transition: none; }
+}
+
+/* A more visible instrument finish, with static drafting details. */
+.workbench {
+  background:
+    linear-gradient(#7da9bd0a 1px, transparent 1px),
+    linear-gradient(90deg, #7da9bd0a 1px, transparent 1px),
+    radial-gradient(ellipse at 95% 4%, #cde9ee85, transparent 45%),
+    linear-gradient(160deg, #f6fafc, #edf5f8 65%, #f2f8f9);
+  background-size: 48px 48px, 48px 48px, auto, auto;
+}
+.workbench .app-header {
+  border-bottom: 1px solid #a9cbd8;
+  box-shadow: 0 2px 0 #ffffffb0, 0 4px 18px #2e66810a;
+}
+.workbench .app-header nav button.active {
+  background: linear-gradient(135deg, #edf8fb, #fff);
+  box-shadow: 0 2px 10px #2c658316, inset 0 -3px 0 #4598ac;
+}
+.workbench .app-header nav button.active > svg { color: #2586a3; }
+.workbench .page-context-bar {
+  background-image:
+    linear-gradient(90deg, transparent 70%, #75acbe12 70%, #75acbe12 71%, transparent 71%),
+    radial-gradient(#6c9fb632 .8px, transparent .8px),
+    linear-gradient(105deg, #fbfdfeee 15%, #e7f3f7b0 75%, #dff1efb0);
+  background-size: 80px 100%, 12px 12px, auto;
+  border-bottom-color: #bad7e1;
+}
+.workbench .page-context-heading {
+  border-left: 3px solid #4e9aae;
+  padding-left: 13px;
+}
+.workbench .page-context-heading h1 { color: #204d67; letter-spacing: .2px; }
+.workbench .panel,
+.workbench .map-panel {
+  position: relative;
+  border-color: #c8dfe8;
+  box-shadow: 0 5px 20px #2c607b08, inset 0 1px 0 #fff;
+  background: linear-gradient(135deg, #fff 55%, #f4fafc);
+}
+.workbench .panel-heading {
+  padding: 8px 10px;
+  margin-left: -10px;
+  margin-right: -10px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #edf6f9, #f5fafb66 70%, transparent);
+}
+.workbench .panel-heading > svg { color: #318aa0; }
+.workbench .panel-heading h2 { color: #2b586f; letter-spacing: .15px; }
+.workbench .panel-heading .chip { background: #fff; border-color: #d1e6eb; }
+.workbench .overview-summary article {
+  border-color: #c8e0e9;
+  background:
+    linear-gradient(120deg, transparent 72%, #e0f1f66e 72%),
+    linear-gradient(110deg, #fff, #f0f8fb);
+}
+.workbench .overview-summary article > svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border: 1px solid #cee5eb;
+  border-radius: 9px;
+  background: #ebf6f8;
+  color: #3c899d;
+}
+.workbench .overview-summary strong { color: #2f718d; font-weight: 550; }
+.workbench .metrics article,
+.workbench .remote-metrics article {
+  border-color: #cce1e9;
+  background: linear-gradient(125deg, #fff, #f1f8fb);
+  box-shadow: inset 3px 0 0 #80b6c5;
+}
+.workbench .metrics article:nth-child(3) { background: linear-gradient(125deg, #e9f6f5, #f5fbfc); }
+.workbench .mission-flow i,
+.workbench .tool-trace li > span {
+  color: #49899d;
+  background: #f0f8fb;
+  border-color: #bfdce6;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.workbench .mission-flow .done i,
+.workbench .tool-trace .done > span { color: #258d91; background: #e4f4f1; border-color: #acd6d1; }
+.workbench .scheme-strip,
+.workbench .archive-overview,
+.workbench .frozen-plan { box-shadow: inset 3px 0 0 #68a7b8; }
+.workbench .case-subnav button.active {
+  background: linear-gradient(0deg, #e9f5f8, transparent) !important;
+}
+.workbench .case-subnav button.active:after { height: 3px; }
+.workbench .map-title { background: linear-gradient(110deg, #eff7fa, #fbfdfd); }
+.workbench .atlas-toolbar { background: linear-gradient(90deg, #f0f7fa, #f6fbfb); }
+.workbench button.primary {
+  background: linear-gradient(110deg, #358ca3, #31738f);
+  border-color: #347f99;
+  box-shadow: 0 3px 10px #26738d22, inset 0 1px 0 #ffffff40;
+}
+.workbench .agent-launcher { border-color: #afcfdb; box-shadow: 0 4px 20px #367e9418; }
+@media (max-width: 640px) {
+  .workbench .overview-summary article > svg { padding: 5px; border-radius: 7px; }
+  .workbench .page-context-heading { padding-left: 10px; }
+}
+
+/* One continuous login canvas, with a properly padded authentication card. */
+.workbench.is-login {
+  min-height: 100vh;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 85% 20%, #dceef0, transparent 60%),
+    #f0f6f9;
+}
+.workbench.is-login .login-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px;
+  gap: clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  background: transparent;
+}
+.workbench.is-login .login-shell > section {
+  min-width: 0;
+  padding: 40px clamp(28px, 4vw, 60px);
+  border-color: #d2e4eb;
+  border-radius: 24px;
+}
+.workbench.is-login .login-shell > form {
+  width: 410px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 32px;
+  gap: 12px;
+  border: 1px solid #d0e2ea;
+  border-radius: 20px;
+  background: #ffffffed;
+  box-shadow: 0 12px 40px #285f7410;
+}
+.workbench.is-login .login-shell > form > .kicker { margin: 0; }
+.workbench.is-login .login-shell > form h2 { margin: 0 0 10px; line-height: 1.5; }
+.workbench.is-login .login-shell > form label { margin: 0; gap: 8px; }
+.workbench.is-login .login-shell > form input { min-height: 43px; width: 100%; }
+.workbench.is-login .login-shell > form > button { width: 100%; min-height: 42px; }
+.workbench.is-login .login-shell > form .primary { margin-top: 8px; }
+.workbench.is-login .login-shell > form > small { margin-top: 1px; }
+.workbench.is-login .login-copy { padding: 42px 0; }
+@media (max-width: 850px) {
+  .workbench.is-login .login-shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px; }
+  .workbench.is-login .login-shell > section { padding: 26px 30px; }
+  .workbench.is-login .login-copy { margin: 0; padding: 24px 0 0; }
+  .workbench.is-login .login-copy h1 { font-size: 30px; margin-bottom: 0; }
+  .workbench.is-login .login-shell > form { margin-bottom: 20px; }
+}
+@media (max-width: 480px) {
+  .workbench.is-login .login-shell { padding: 16px; gap: 20px; }
+  .workbench.is-login .login-shell > section { padding: 24px; }
+  .workbench.is-login .login-shell > form { padding: 26px 24px; border-radius: 16px; }
+  .workbench.is-login .login-copy h1 { font-size: 27px; }
+}

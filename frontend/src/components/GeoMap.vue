@@ -1,380 +1,393 @@
 <template>
-  <div class="geo-map-wrap">
-    <!-- 顶部图层与底图风格控制条 -->
-    <div class="geo-layer-bar">
-      <div class="layer-group">
-        <span class="bar-title">专题图层</span>
-        <label class="layer-chip">
-          <input v-model="visibleLayers.constraints" type="checkbox" />
-          <i class="swatch" style="background: #ef4444"></i>
-          <span>约束底图</span>
-        </label>
-        <label class="layer-chip">
-          <input v-model="visibleLayers.original" type="checkbox" />
-          <i class="swatch" style="background: #2563eb"></i>
-          <span>原始红线</span>
-        </label>
-        <label class="layer-chip">
-          <input v-model="visibleLayers.overlap" type="checkbox" />
-          <i class="swatch" style="background: #f43f5e"></i>
-          <span>压占红斑</span>
-        </label>
-        <label class="layer-chip">
-          <input v-model="visibleLayers.compliant" type="checkbox" />
-          <i class="swatch" style="background: #10b981"></i>
-          <span>避让建议</span>
-        </label>
+  <div class="atlas" :class="{ compact }">
+    <div class="atlas-tools">
+      <div class="layer-switches">
+        <button
+          v-for="l in layerOptions"
+          :key="l.id"
+          :class="{ on: visible[l.id] }"
+          :aria-pressed="visible[l.id]"
+          @click="visible[l.id] = !visible[l.id]"
+        >
+          <i :style="{ background: l.color }"></i>{{ l.label }}
+        </button>
       </div>
-
-      <div class="basemap-group">
-        <select v-model="basemapMode" class="basemap-select" aria-label="切换底图风格">
-          <option value="amap_vec">晴空矢量底图</option>
-          <option value="amap_img">卫星影像底图</option>
-          <option value="grid_only">纯净网格白板</option>
-        </select>
-        <button type="button" class="fit-btn" @click="fitToContent">居中全览</button>
-      </div>
+      <button
+        class="map-fit"
+        title="适配当前红线"
+        aria-label="适配当前红线"
+        @click="fit"
+      >
+        <PvIcon name="search" :size="16" />
+      </button>
     </div>
-
-    <!-- Leaflet 地图画布 -->
-    <div ref="mapEl" class="geo-map-canvas" :class="{ 'grid-bg': basemapMode === 'grid_only' }"></div>
-
-    <!-- 左下角悬浮信息条 -->
-    <div class="geo-map-legend">
-      <span class="leg-item"><i style="background: #e11d48"></i>生态保护红线</span>
-      <span class="leg-item"><i style="background: #0284c7"></i>永久基本农田</span>
-      <span class="leg-item"><i style="background: #0d9488"></i>公益林地</span>
-      <span class="crs-tag">WGS84 可视化 · Albers 等面积审计</span>
+    <div ref="canvas" class="atlas-canvas" aria-label="光伏选址专题地图"></div>
+    <div class="north" title="屏幕上方为地理北">N<span>↑</span></div>
+    <div v-if="error" class="map-error">{{ error }}</div>
+    <div class="atlas-caption">
+      <span>WGS84 经纬度显示 · Albers 等面积核算</span><span>演示约束底图</span>
     </div>
   </div>
 </template>
-
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
-
+import {
+  ref,
+  reactive,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  nextTick,
+} from "vue";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import PvIcon from "./PvIcon.vue";
+// Leaflet can flush a redraw synchronously during fitBounds while an older
+// animation frame is still queued. Cancel that frame before clearing its ID;
+// an already removed map must never access the destroyed drawing context.
+const LifecycleCanvas = L.Canvas.extend({
+  _redraw() {
+    L.Util.cancelAnimFrame(this._redrawRequest);
+    this._redrawRequest = null;
+    if (!this._map || !this._ctx) return;
+    return L.Canvas.prototype._redraw.call(this);
+  },
+});
 const props = defineProps({
   constraints: { type: Object, default: () => ({}) },
-  originalLayer: { type: Object, default: null },
-  overlapLayer: { type: Object, default: null },
-  compliantLayer: { type: Object, default: null },
-})
-
-const mapEl = ref(null)
-const basemapMode = ref('amap_vec')
-let map = null
-let baseTileLayer = null
-let layerGroups = null
-
-const visibleLayers = reactive({
-  constraints: true,
-  original: true,
-  overlap: true,
-  compliant: true,
-})
-
-function formatArea(areaM2) {
-  const val = Number(areaM2 || 0)
-  if (!val) return '-'
-  const ha = (val / 10000).toFixed(2)
-  return `${val.toLocaleString('zh-CN', { maximumFractionDigits: 2 })} ㎡（${ha} 公顷）`
-}
-
-function bindFeaturePopup(feature, layer, fallbackTitle) {
-  const p = feature?.properties || {}
-  const title = p.constraint_name || p.layer_name || fallbackTitle
-  const landClass = p.land_class || p.project_name || '未标注地类'
-  const level = p.protection_level ? `<div><b>管控等级：</b>${p.protection_level}</div>` : ''
-  const areaVal = p.overlap_area_m2 ?? p.area_m2
-  const areaLine = areaVal !== undefined ? `<div><b>精确面积：</b>${formatArea(areaVal)}</div>` : ''
-  const bufferLine = p.buffer_m !== undefined ? `<div><b>避让缓冲：</b>${p.buffer_m} m</div>` : ''
-
+  originalLayer: Object,
+  overlapLayer: Object,
+  compliantLayer: Object,
+  conflictLayer: Object,
+  arrayLayer: Object,
+  compact: Boolean,
+});
+const canvas = ref(null),
+  error = ref(""),
+  visible = reactive({
+    constraints: true,
+    original: true,
+    overlap: true,
+    compliant: true,
+    conflicts: true,
+    arrays: true,
+  });
+const layerOptions = computed(() => [
+  { id: "constraints", label: "约束", color: "#a98fa8" },
+  { id: "original", label: "拟建红线", color: "#5c7590" },
+  { id: "overlap", label: "压占", color: "#c98272" },
+  { id: "compliant", label: "保留地块", color: "#6c9b87" },
+  ...(props.conflictLayer?.features?.some((f) => f.properties.depth > 1)
+    ? [{ id: "conflicts", label: "多重约束", color: "#af8d4f" }]
+    : []),
+  ...(props.arrayLayer?.features?.length
+    ? [{ id: "arrays", label: "阵列", color: "#435f79" }]
+    : []),
+]);
+let map, groups, observer;
+let disposed = false;
+const safe = (v) =>
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+function popup(f, layer, label) {
+  const p = f.properties || {};
   layer.bindPopup(
-    `<div style="font-size:12px;line-height:1.65;min-width:180px;color:#0f2942;">
-      <div style="font-weight:800;color:#1565c0;margin-bottom:4px;border-bottom:1px solid #e3effa;padding-bottom:3px;">${title}</div>
-      <div><b>地类/名称：</b>${landClass}</div>
-      ${level}
-      ${areaLine}
-      ${bufferLine}
-    </div>`
-  )
+    `<div class="feature-popup"><b>${safe(p.name || p.constraint_name || p.land_class || label)}</b><p>${p.table_id ? "阵列桌号 " + safe(p.table_id) : p.parcel_part ? "地块 " + safe(p.parcel_part) : safe(p.protection_level || "")}</p>${p.area_m2 || p.overlap_area_m2 ? "<p>面积 " + Number(p.area_m2 || p.overlap_area_m2).toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + " ㎡</p>" : ""}${p.capacity_kwp ? "<p>" + safe(p.capacity_kwp) + " kWp / 48 块组件</p>" : ""}</div>`,
+  );
 }
-
-function updateBasemap() {
-  if (!map) return
-  if (baseTileLayer) {
-    map.removeLayer(baseTileLayer)
-    baseTileLayer = null
-  }
-  if (basemapMode.value === 'amap_vec') {
-    baseTileLayer = L.tileLayer(
-      'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8',
-      { subdomains: ['1', '2', '3', '4'], maxZoom: 18, opacity: 0.85 }
-    ).addTo(map)
-  } else if (basemapMode.value === 'amap_img') {
-    baseTileLayer = L.tileLayer(
-      'https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
-      { subdomains: ['1', '2', '3', '4'], maxZoom: 18, opacity: 0.9 }
-    ).addTo(map)
+function add(id, fc, style, label) {
+  if (!fc?.features?.length || !visible[id]) return;
+  try {
+    L.geoJSON(fc, {
+      style,
+      onEachFeature: (f, l) => {
+        popup(f, l, label);
+        if (id === "compliant" && f.properties?.parcel_part)
+          l.bindTooltip("P" + f.properties.parcel_part, {
+            permanent: true,
+            direction: "center",
+            className: "parcel-label",
+          });
+      },
+    }).addTo(groups[id]);
+  } catch {
+    error.value = "当前图层坐标无法显示，请先检查坐标系与轴顺序。";
   }
 }
-
-function renderAllLayers() {
-  if (!map || !layerGroups) return
-
-  // 1. 约束底图
-  layerGroups.constraints.clearLayers()
-  if (visibleLayers.constraints && props.constraints) {
-    Object.values(props.constraints).forEach((bundle) => {
-      const meta = bundle?.meta || {}
-      const fc = bundle?.geojson
-      if (!fc?.features?.length) return
-      L.geoJSON(fc, {
-        style: () => ({
-          color: meta.color || '#ef4444',
-          weight: 1.8,
-          dashArray: '5 4',
-          fillColor: meta.color || '#ef4444',
-          fillOpacity: 0.2,
-        }),
-        onEachFeature: (feat, lyr) => bindFeaturePopup(feat, lyr, meta.name || '约束底图'),
-      }).addTo(layerGroups.constraints)
-    })
-  }
-
-  // 2. 原始红线
-  layerGroups.original.clearLayers()
-  if (visibleLayers.original && props.originalLayer?.features?.length) {
-    try {
-      L.geoJSON(props.originalLayer, {
-        style: () => ({
-          color: '#1d4ed8',
-          weight: 2.8,
-          dashArray: '7 4',
-          fillColor: '#3b82f6',
-          fillOpacity: 0.09,
-        }),
-        onEachFeature: (feat, lyr) => bindFeaturePopup(feat, lyr, '原始项目红线'),
-      }).addTo(layerGroups.original)
-    } catch (_e) {}
-  }
-
-  // 3. 高亮压占红斑
-  layerGroups.overlap.clearLayers()
-  if (visibleLayers.overlap && props.overlapLayer?.features?.length) {
-    L.geoJSON(props.overlapLayer, {
-      style: () => ({
-        color: '#be123c',
-        weight: 2.2,
-        fillColor: '#fb7185',
-        fillOpacity: 0.58,
+function render() {
+  if (!map || disposed) return;
+  error.value = "";
+  Object.values(groups).forEach((g) => g.clearLayers());
+  Object.values(props.constraints).forEach((c) =>
+    add(
+      "constraints",
+      c.geojson,
+      { color: c.meta.color, weight: 1.2, fillOpacity: 0.13, dashArray: "5 4" },
+      c.meta.name,
+    ),
+  );
+  add(
+    "overlap",
+    props.overlapLayer,
+    { color: "#b96e60", weight: 1, fillOpacity: 0.24 },
+    "直接压占",
+  );
+  add(
+    "compliant",
+    props.compliantLayer,
+    { color: "#4a8970", weight: 2, fillOpacity: 0.32 },
+    "保留地块",
+  );
+  add(
+    "conflicts",
+    {
+      type: "FeatureCollection",
+      features: (props.conflictLayer?.features || []).filter(
+        (f) => f.properties.depth > 1,
+      ),
+    },
+    { color: "#9d783e", weight: 2, dashArray: "3 3", fillOpacity: 0.25 },
+    "多重约束",
+  );
+  add(
+    "arrays",
+    props.arrayLayer,
+    { color: "#315471", weight: 0.3, fillColor: "#4c708d", fillOpacity: 0.8 },
+    "光伏组件阵列",
+  );
+  add(
+    "original",
+    props.originalLayer,
+    { color: "#4b6783", weight: 2, dashArray: "7 4", fillOpacity: 0 },
+    "拟建红线",
+  );
+}
+function fit() {
+  if (!map) return;
+  let bounds;
+  try {
+    if (props.originalLayer?.features?.length)
+      bounds = L.geoJSON(props.originalLayer).getBounds();
+  } catch {}
+  if (!bounds?.isValid()) {
+    bounds = L.latLngBounds([]);
+    Object.values(groups).forEach((g) =>
+      g.eachLayer((l) => {
+        if (l.getBounds) bounds.extend(l.getBounds());
       }),
-      onEachFeature: (feat, lyr) => bindFeaturePopup(feat, lyr, '空间压占冲突红斑'),
-    }).addTo(layerGroups.overlap)
+    );
   }
-
-  // 4. 避让后合规建议红线
-  layerGroups.compliant.clearLayers()
-  if (visibleLayers.compliant && props.compliantLayer?.features?.length) {
-    L.geoJSON(props.compliantLayer, {
-      style: () => ({
-        color: '#047857',
-        weight: 2.8,
-        fillColor: '#10b981',
-        fillOpacity: 0.36,
-      }),
-      onEachFeature: (feat, lyr) => bindFeaturePopup(feat, lyr, '避让后合规建议红线'),
-    }).addTo(layerGroups.compliant)
-  }
+  if (bounds.isValid())
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 17, animate: false });
+  else map.setView([30.508, 114.382], 13);
 }
-
-function fitToContent() {
-  if (!map || !layerGroups) return
-  const allBounds = L.latLngBounds([])
-  Object.values(layerGroups).forEach((grp) => {
-    grp.eachLayer((lyr) => {
-      if (typeof lyr.getBounds === 'function') {
-        const b = lyr.getBounds()
-        if (b.isValid()) allBounds.extend(b)
-      }
-    })
-  })
-  if (allBounds.isValid()) {
-    map.fitBounds(allBounds, { padding: [36, 36], maxZoom: 15 })
-  } else {
-    map.setView([30.508, 114.382], 13)
-  }
-}
-
 onMounted(async () => {
-  await nextTick()
-  if (!mapEl.value) return
-  map = L.map(mapEl.value, {
+  await nextTick();
+  if (disposed) return;
+  map = L.map(canvas.value, {
     center: [30.508, 114.382],
     zoom: 13,
-    zoomControl: true,
+    preferCanvas: true,
+    renderer: new LifecycleCanvas(),
+    zoomAnimation: false,
+    fadeAnimation: false,
+    markerZoomAnimation: false,
     attributionControl: false,
-  })
-
-  L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map)
-  updateBasemap()
-
-  layerGroups = {
-    constraints: L.layerGroup().addTo(map),
-    original: L.layerGroup().addTo(map),
-    overlap: L.layerGroup().addTo(map),
-    compliant: L.layerGroup().addTo(map),
-  }
-
-  renderAllLayers()
-  fitToContent()
-})
-
-watch(basemapMode, () => updateBasemap())
-
+  });
+  L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+  groups = Object.fromEntries(
+    [
+      "constraints",
+      "overlap",
+      "compliant",
+      "conflicts",
+      "arrays",
+      "original",
+    ].map((k) => [k, L.layerGroup().addTo(map)]),
+  );
+  render();
+  fit();
+  observer = new ResizeObserver(() => map?.invalidateSize());
+  observer.observe(canvas.value);
+});
 watch(
-  () => [props.constraints, props.originalLayer, props.overlapLayer, props.compliantLayer],
-  () => {
-    renderAllLayers()
-    fitToContent()
+  () => [
+    props.constraints,
+    props.originalLayer,
+    props.overlapLayer,
+    props.compliantLayer,
+    props.conflictLayer,
+    props.arrayLayer,
+  ],
+  async () => {
+    await nextTick();
+    render();
+    fit();
   },
-  { deep: true }
-)
-
-watch(visibleLayers, () => renderAllLayers(), { deep: true })
-
+);
+watch(visible, render, { deep: true });
 onBeforeUnmount(() => {
-  if (map) {
-    map.remove()
-    map = null
-  }
-})
-
-defineExpose({ fitToContent })
+  disposed = true;
+  observer?.disconnect();
+  // Remove paths before the shared Canvas renderer. Otherwise a path removed
+  // later by map.remove() can schedule a redraw on the already destroyed canvas.
+  map?.stop();
+  if (groups) Object.values(groups).forEach((g) => g.clearLayers());
+  map?.remove();
+  map = null;
+});
+defineExpose({ fitToContent: fit });
 </script>
-
 <style scoped>
-.geo-map-wrap {
+.atlas {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 580px;
-  border: 1px solid #cfe3f6;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 8px 24px rgba(30, 136, 229, 0.08);
+  border: 1px solid #dce4df;
+  border-radius: 18px;
   overflow: hidden;
+  background: #f2f4f0;
+  min-width: 0;
 }
-.geo-layer-bar {
+.atlas-canvas {
+  height: 560px;
+  background-color: #f0f3ef;
+  background-image:
+    linear-gradient(#c7d2c438 1px, transparent 1px),
+    linear-gradient(90deg, #c7d2c438 1px, transparent 1px);
+  background-size: 36px 36px;
+  z-index: 0;
+}
+.compact .atlas-canvas {
+  height: 340px;
+}
+.atlas-tools {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid #dfeefb;
-  background: linear-gradient(90deg, #f4f9ff 0%, #ffffff 100%);
-  font-size: 12px;
+  padding: 11px 14px;
+  background: #fafbf8eb;
+  border-bottom: 1px solid #e4e9e1;
 }
-.layer-group,
-.basemap-group {
+.layer-switches {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.bar-title {
-  font-weight: 800;
-  color: #0f2942;
-}
-.layer-chip {
-  display: inline-flex;
-  align-items: center;
   gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid #cfe3f6;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1f3b57;
+}
+.layer-switches button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #98a29a;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
   cursor: pointer;
-  user-select: none;
-  transition: border-color 0.15s, background 0.15s;
 }
-.layer-chip:hover {
-  border-color: #64b5f6;
-  background: #f5faff;
+.layer-switches button.on {
+  background: #fff;
+  box-shadow: 0 1px 5px #243e3510;
+  border-color: #e5eae4;
+  color: #455e51;
 }
-.layer-chip input {
-  margin: 0;
-  accent-color: #1e88e5;
-}
-.swatch {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  display: inline-block;
-}
-.basemap-select {
-  padding: 4px 8px;
-  border: 1px solid #cfe3f6;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #1565c0;
-  font-size: 12px;
-  font-weight: 700;
-  outline: none;
-}
-.fit-btn {
-  padding: 5px 11px;
-  border: 1px solid #90caf9;
-  border-radius: 8px;
-  background: #eaf4ff;
-  color: #1565c0;
-  font-size: 12px;
-  font-weight: 700;
-}
-.fit-btn:hover {
-  background: #d8ecff;
-}
-.geo-map-canvas {
-  flex: 1;
-  min-height: 490px;
-  background-color: #eef6ff;
-}
-.geo-map-canvas.grid-bg {
-  background-color: #f4f9ff;
-  background-image:
-    linear-gradient(to right, rgba(30, 136, 229, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 136, 229, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-.geo-map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 14px;
-  border-top: 1px solid #dfeefb;
-  background: #f5faff;
-  font-size: 11.5px;
-  color: #4a6580;
-}
-.leg-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.leg-item i {
-  width: 9px;
-  height: 9px;
+.layer-switches i {
+  height: 6px;
+  width: 6px;
   border-radius: 2px;
-  display: inline-block;
 }
-.geo-map-legend .crs-tag {
-  margin-left: auto;
-  color: #1565c0;
-  font-weight: 700;
+.map-fit {
+  padding: 7px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  background: white;
+  color: #5a7064;
+  cursor: pointer;
+}
+.north {
+  position: absolute;
+  top: 87px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #526c5d;
+  font: 600 10px system-ui;
+  pointer-events: none;
+  z-index: 1;
+}
+.north span {
+  font-size: 30px;
+  line-height: 1.2;
+}
+.atlas-caption {
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #fafbf8;
+  color: #7f8d82;
+}
+.map-error {
+  position: absolute;
+  top: 120px;
+  left: 30px;
+  right: 30px;
+  background: #fff3e6;
+  padding: 12px;
+  color: #a56b3b;
+  z-index: 2;
+}
+.atlas :deep(.leaflet-control-zoom) {
+  border: 1px solid #d5dfd4 !important;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px #20382b0a;
+}
+.atlas :deep(.leaflet-control-zoom a) {
+  color: #546e5d;
+  font-size: 18px;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+}
+.atlas :deep(.parcel-label) {
+  background: #fffdf7ed;
+  border: 1px solid #7a9e82;
+  color: #3b6b53;
+  box-shadow: none;
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+.atlas :deep(.leaflet-tooltip:before) {
+  display: none;
+}
+.atlas :deep(.feature-popup p) {
+  font-size: 11px;
+  margin: 7px 0;
+}
+.atlas :deep(.feature-popup b) {
+  font-size: 12px;
+}
+.atlas :deep(.leaflet-control-scale-line) {
+  border-color: #7c9180;
+  color: #536e60;
+  background: #ffffffc9;
+  font-size: 9px;
+}
+@media (max-width: 800px) {
+  .atlas-canvas {
+    height: 430px;
+  }
+  .atlas-caption span:last-child {
+    display: none;
+  }
 }
 </style>

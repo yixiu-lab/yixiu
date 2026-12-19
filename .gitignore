@@ -19,6 +19,11 @@ logs/
 uploads/
 
 # Runtime public-content cache
+server/backend/data/geo_audit/cache/
+server/backend/data/geo_audit/remote_jobs/
+server/backend/data/geo_audit/remote_cache/
+.local-runtime/
+server/backend/data/geo_audit/workflow.db
 server/backend/data/public_ai_updates.json
 server/backend/data/public_ai_update_images/
 

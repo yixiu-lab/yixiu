@@ -59,7 +59,7 @@ const serveStaticPlugin = () => ({
 
 export default defineConfig({
   plugins: [vue(), serveStaticPlugin()],
-  publicDir: false,
+  publicDir: 'public',
   // 编辑器原子保存时会把 @vitejs/plugin-vue 当成新依赖去预构建，esbuild 会因为
   // 它导出名是 "module.exports" 直接报错并把优化流程打断；插件本身不需要预构建。
   optimizeDeps: {

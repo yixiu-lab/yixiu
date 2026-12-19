@@ -107,6 +107,7 @@ def create_unified_app():
         ('routes.yixiu', 'yixiu_bp', '/api/yixiu', 'yixiu web orchestration service'),
         ('routes.maintenance_tasks', 'maintenance_tasks_bp', '/api/maintenance-tasks', 'maintenance tasks service'),
         ('routes.geo_audit', 'geo_audit_bp', '/api/geo_audit', 'geo audit agent service'),
+        ('routes.geo_workflow', 'workflow_bp', '/api/pv', 'photovoltaic review workflow'),
     ]
 
     for import_path, blueprint_name, url_prefix, service_name in registrations:

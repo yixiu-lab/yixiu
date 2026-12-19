@@ -1,0 +1,167 @@
+{
+  "grid": {
+    "crs": "EPSG:32650",
+    "transform": [
+      20.0,
+      0.0,
+      583780.0,
+      0.0,
+      -20.0,
+      3685020.0
+    ],
+    "height": 671,
+    "width": 613,
+    "bounds": [
+      583780.0,
+      3671600.0,
+      596040.0,
+      3685020.0
+    ]
+  },
+  "scenes": [
+    {
+      "year": 2022,
+      "id": "S2B_50SNB_20221107_0_L2A",
+      "datetime": "2022-11-07T02:58:42.939000Z",
+      "cloud_cover_scene": 0.001327,
+      "file": "2022-bands.tif",
+      "scl_file": "2022-scl.tif",
+      "sha256": "d07448b79916a723248c56578587e220bde6a4590129142fb3fc5558b4496e1c",
+      "scl_sha256": "31ce26bea67356acad1cf42d52e896cd8c213ded931859311def188a5eca4175",
+      "calibration": {
+        "blue": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "green": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "red": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "nir": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "swir16": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        }
+      },
+      "assets": {
+        "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2022/11/S2B_50SNB_20221107_0_L2A/B02.tif",
+        "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2022/11/S2B_50SNB_20221107_0_L2A/B03.tif",
+        "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2022/11/S2B_50SNB_20221107_0_L2A/B04.tif",
+        "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2022/11/S2B_50SNB_20221107_0_L2A/B08.tif",
+        "swir16": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2022/11/S2B_50SNB_20221107_0_L2A/B11.tif",
+        "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2022/11/S2B_50SNB_20221107_0_L2A/SCL.tif"
+      },
+      "stac_file": "selected-2022.json",
+      "valid_pixels": 409091,
+      "quality_valid_percent": 99.457
+    },
+    {
+      "year": 2025,
+      "id": "S2B_50SNB_20251121_0_L2A",
+      "datetime": "2025-11-21T02:58:39.231000Z",
+      "cloud_cover_scene": 0.007674,
+      "file": "2025-bands.tif",
+      "scl_file": "2025-scl.tif",
+      "sha256": "3245434a2f172f2d4408cf95f9c1f6b53a32e8ac2ceeb53bcfa87b74b6e739f6",
+      "scl_sha256": "6393705358be87c42f718a2579e6651a4018746835037cf600bc5b6446cb2549",
+      "calibration": {
+        "blue": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "green": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "red": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "nir": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        },
+        "swir16": {
+          "scale": 0.0001,
+          "offset": 0,
+          "declared_offset": -0.1,
+          "boa_offset_already_applied": true
+        }
+      },
+      "assets": {
+        "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2025/11/S2B_50SNB_20251121_0_L2A/B02.tif",
+        "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2025/11/S2B_50SNB_20251121_0_L2A/B03.tif",
+        "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2025/11/S2B_50SNB_20251121_0_L2A/B04.tif",
+        "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2025/11/S2B_50SNB_20251121_0_L2A/B08.tif",
+        "swir16": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2025/11/S2B_50SNB_20251121_0_L2A/B11.tif",
+        "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/NB/2025/11/S2B_50SNB_20251121_0_L2A/SCL.tif"
+      },
+      "stac_file": "selected-2025.json",
+      "valid_pixels": 408850,
+      "quality_valid_percent": 99.399
+    }
+  ],
+  "common_quality_pixels": 407209,
+  "common_quality_percent": 99.0,
+  "masked_scl": [
+    0,
+    1,
+    2,
+    3,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "cloud_margin_pixels": 1,
+  "sources": [
+    {
+      "title": "最高检、水利部通报光伏电站侵占河道案例，今年来多地部署治理",
+      "publisher": "新京报",
+      "date": "2024-08-19",
+      "url": "https://m.bjnews.com.cn/detail/1724052533129830.html"
+    },
+    {
+      "title": "宿迁市长赴天岗湖督办整改（来源：宿迁发布）",
+      "publisher": "凤凰网江苏",
+      "date": "2023-02-08",
+      "url": "https://js.ifeng.com/c/8NDJ5ufW0bd"
+    },
+    {
+      "title": "Sentinel-2 产品与反射率定义",
+      "publisher": "Copernicus",
+      "url": "https://sentiwiki.copernicus.eu/web/s2-products"
+    },
+    {
+      "title": "Earth Search 数据目录说明",
+      "publisher": "Element 84",
+      "url": "https://element84.com/geospatial/introducing-earth-search-v1-new-datasets-now-available/"
+    }
+  ]
+}

@@ -13,6 +13,11 @@ import logging
 import math
 import re
 import time
+import os
+import uuid
+from shapely.geometry.base import BaseGeometry
+from shapely import wkb
+from shapely.strtree import STRtree
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -46,7 +51,7 @@ TO_WGS84 = Transformer.from_crs(ALBERS_CRS, WGS84_CRS, always_xy=True)
 
 # 光伏选址装机经验系数：地面集中式光伏按 1.0 MWp / 公顷（10,000 ㎡）估算
 PV_MW_PER_M2 = 1.0 / 10000.0
-BASE_LAYER_VERSION_LABEL = 'BASE-2026.12'
+BASE_LAYER_VERSION_LABEL = 'DEMO-2026.12-v3'
 
 # 进程级增量缓存：用于底图预投影缓存与真·局部重算（Step1-2 / Step3-4 分级复用）
 _CONSTRAINT_CACHE: Dict[str, Any] = {'hash': None, 'bundle': None}
@@ -111,8 +116,15 @@ def _ensure_dirs() -> None:
 
 def _write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+    try:
+        with temporary.open('w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _read_json(path: Path, default: Any = None) -> Any:
@@ -144,13 +156,7 @@ def _ensure_seed_data() -> None:
                 },
                 'geometry': {
                     'type': 'Polygon',
-                    'coordinates': [[
-                        [114.376, 30.512],
-                        [114.395, 30.512],
-                        [114.395, 30.525],
-                        [114.376, 30.525],
-                        [114.376, 30.512],
-                    ]],
+                    'coordinates': [[[114.375, 30.511], [114.379, 30.509], [114.382, 30.513], [114.385, 30.511], [114.392, 30.514], [114.396, 30.519], [114.393, 30.525], [114.382, 30.524], [114.376, 30.52], [114.375, 30.511]]],
                 },
             }
         ],
@@ -171,13 +177,7 @@ def _ensure_seed_data() -> None:
                 },
                 'geometry': {
                     'type': 'Polygon',
-                    'coordinates': [[
-                        [114.362, 30.494],
-                        [114.381, 30.494],
-                        [114.381, 30.506],
-                        [114.362, 30.506],
-                        [114.362, 30.494],
-                    ]],
+                    'coordinates': [[[114.361, 30.494], [114.369, 30.493], [114.375, 30.497], [114.38, 30.498], [114.387, 30.506], [114.386, 30.516], [114.378, 30.515], [114.374, 30.509], [114.365, 30.506], [114.361, 30.501], [114.361, 30.494]]],
                 },
             }
         ],
@@ -198,13 +198,7 @@ def _ensure_seed_data() -> None:
                 },
                 'geometry': {
                     'type': 'Polygon',
-                    'coordinates': [[
-                        [114.387, 30.493],
-                        [114.403, 30.493],
-                        [114.403, 30.504],
-                        [114.387, 30.504],
-                        [114.387, 30.493],
-                    ]],
+                    'coordinates': [[[114.378, 30.5], [114.383, 30.497], [114.393, 30.494], [114.4, 30.498], [114.402, 30.506], [114.397, 30.511], [114.39, 30.513], [114.384, 30.515], [114.38, 30.509], [114.378, 30.5]]],
                 },
             }
         ],
@@ -329,6 +323,7 @@ def _load_constraints() -> Dict[str, Dict[str, Any]]:
             'geojson': item['geojson'],
             'layer_hash': layer_hashes[key],
             'proj_geoms': proj_geoms,
+            'spatial_index': STRtree([g for g, _ in proj_geoms]),
         }
 
     # 预计算底图间全局固有重叠关系，便于审计时提醒规划员
@@ -432,7 +427,7 @@ def _validate_rings_structure(geom_dict: Dict[str, Any], feat_idx: int) -> Optio
         rings_list = coords
     elif gtype == 'MultiPolygon':
         for poly in coords:
-            if isinstance(poly, list):
+            if isinstance(poly, (list, tuple)):
                 rings_list.extend(poly)
 
     if not rings_list:
@@ -534,6 +529,45 @@ def _cache_put(cache: Dict[Any, Any], key: Any, value: Any) -> None:
         oldest_key = next(iter(cache))
         cache.pop(oldest_key, None)
     cache[key] = value
+    _write_json(_cache_path(cache, key), _cache_encode(value))
+
+
+def _cache_path(cache, key):
+    stage = '12' if cache is _STAGE12_CACHE else '34'
+    return GEO_DATA_DIR / 'cache' / (stage + '-' + _compute_hash({'key':key,'algorithm':'PV-2.0'}) + '.json')
+
+
+def _cache_encode(value):
+    if isinstance(value, BaseGeometry):
+        return {'__wkb__': value.wkb_hex}
+    if isinstance(value, dict):
+        return {k:_cache_encode(v) for k,v in value.items()}
+    if isinstance(value, (list,tuple)):
+        return [_cache_encode(v) for v in value]
+    return value
+
+
+def _cache_decode(value):
+    if isinstance(value, dict):
+        if set(value)=={'__wkb__'}:
+            return wkb.loads(value['__wkb__'], hex=True)
+        return {k:_cache_decode(v) for k,v in value.items()}
+    if isinstance(value, list):
+        return [_cache_decode(v) for v in value]
+    return value
+
+
+def _cache_get(cache, key):
+    if key in cache:
+        return cache[key]
+    try:
+        saved = _read_json(_cache_path(cache,key))
+        if saved is not None:
+            cache[key] = _cache_decode(saved)
+            return cache[key]
+    except Exception:
+        pass
+    return None
 
 
 def _intersect_single_constraint(
@@ -554,7 +588,10 @@ def _intersect_single_constraint(
     layer_overlap_features = []
     avoid_zones = []
 
-    for c_geom_proj, props in proj_geoms:
+    index = bundle.get('spatial_index')
+    candidates = index.query(project_proj.buffer(buffer_m) if buffer_m else project_proj, predicate='intersects') if index is not None else range(len(proj_geoms))
+    for candidate in candidates:
+        c_geom_proj, props = proj_geoms[int(candidate)]
         avoid_zones.append(c_geom_proj.buffer(buffer_m) if buffer_m > 0 else c_geom_proj)
         inter = _extract_polygonal(project_proj.intersection(c_geom_proj))
         if inter is not None and not inter.is_empty and inter.area > 0.01:
@@ -578,7 +615,7 @@ def _intersect_single_constraint(
                 'geometry': mapping(inter_wgs),
             })
 
-    layer_overlap_area = round(layer_overlap_area, 2)
+    layer_overlap_area = round(float(unary_union(layer_overlap_geoms).area), 2) if layer_overlap_geoms else 0.0
     layer_ratio = round((layer_overlap_area / original_area_m2 * 100.0) if original_area_m2 > 0 else 0.0, 2)
     return {
         'detail': {
@@ -699,7 +736,7 @@ def _build_pv_action_plan(
                 dir_str = ew
             else:
                 dir_str = f'{ew}{ns}'
-            shift_hint = f'建议拟建红线整体向{dir_str}方向退让约 {round(dist)} m，以避开高敏管控边界'
+            shift_hint = f'避让后保留区域的重心向{dir_str}偏移约 {round(dist)} m，请以导出的裁剪边界复核；该值不代表整体平移即可合规'
 
     # 生成可执行修改建议清单
     recommendations: List[str] = []
@@ -729,10 +766,10 @@ def _build_pv_action_plan(
     if compliant_features:
         recommendations.append(
             f'已生成 {len(compliant_features)} 块可落地合规红线（主选 {primary_count} 块、次选 {secondary_count} 块），'
-            f'按 1.0 MWp/公顷估算可承载光伏装机约 {total_mw:.2f} MWp，可直接导出 GeoJSON 用于报批。'
+            f'按 1.0 MWp/公顷估算可承载光伏装机约 {total_mw:.2f} MWp，可导出 GeoJSON 用于内部预审复核。'
         )
     else:
-        recommendations.append('当前避让参数下无满足最小图斑阈值的合规可用地块，建议适当调小避让缓冲或重新调整选址范围。')
+        recommendations.append('当前避让参数下无满足最小图斑阈值的通过当前约束筛选的候选地块，建议适当调小避让缓冲或重新调整选址范围。')
 
     action_plan = {
         'estimated_total_mw': total_mw,
@@ -830,8 +867,8 @@ def _run_audit_pipeline(
     stage12_key = (input_hash, constraints_hash)
     stage34_key = (input_hash, constraints_hash, round(float(buffer_m), 4))
 
-    cached_s12 = _STAGE12_CACHE.get(stage12_key)
-    cached_s34 = _STAGE34_CACHE.get(stage34_key)
+    cached_s12 = _cache_get(_STAGE12_CACHE, stage12_key)
+    cached_s34 = _cache_get(_STAGE34_CACHE, stage34_key)
 
     # 判断是否命中历史有效运行（用于首次服务重启后首次调用或缓存命中）
     if cached_s12 is not None:
@@ -868,7 +905,7 @@ def _run_audit_pipeline(
                 'topology_valid_raw': False,
                 'topology_issue': '前置准入拦截，未进入拓扑检查',
                 'repair_applied': False,
-                'projection_crs': 'CGCS2000_Albers',
+                'projection_crs': 'WGS84_Albers',
             }
             record = _make_blocked_record(
                 run_id=run_id,
@@ -893,10 +930,12 @@ def _run_audit_pipeline(
 
         # Step 2: 拓扑诊断、自动修复与等面积投影
         t2 = time.perf_counter()
-        merged_wgs84 = unary_union(raw_geoms)
+        # Repair individual inputs before union; union can fail on invalid features.
+        invalid_inputs = [g for g in raw_geoms if not g.is_valid]
+        merged_wgs84 = unary_union([_extract_polygonal(make_valid(g)) if not g.is_valid else g for g in raw_geoms])
         repaired = False
-        topo_valid_raw = bool(merged_wgs84.is_valid)
-        topo_issue = 'Valid Geometry' if topo_valid_raw else explain_validity(merged_wgs84)
+        topo_valid_raw = not invalid_inputs and bool(merged_wgs84.is_valid)
+        topo_issue = explain_validity(invalid_inputs[0]) if invalid_inputs else ('Valid Geometry' if topo_valid_raw else explain_validity(merged_wgs84))
 
         if not topo_valid_raw:
             repaired = True
@@ -919,7 +958,7 @@ def _run_audit_pipeline(
                     'topology_valid_raw': False,
                     'topology_issue': topo_issue,
                     'repair_applied': False,
-                    'projection_crs': 'CGCS2000_Albers',
+                    'projection_crs': 'WGS84_Albers',
                 }
                 record = _make_blocked_record(
                     run_id=run_id,
@@ -959,7 +998,7 @@ def _run_audit_pipeline(
                 'topology_valid_raw': topo_valid_raw,
                 'topology_issue': topo_issue,
                 'repair_applied': repaired,
-                'projection_crs': 'CGCS2000_Albers',
+                'projection_crs': 'WGS84_Albers',
             }
             record = _make_blocked_record(
                 run_id=run_id,
@@ -985,7 +1024,7 @@ def _run_audit_pipeline(
             msg_s2 = f'检测到拓扑异常（{topo_issue}），已通过 make_valid 自动修复并转 Albers 投影（面积 {original_area_m2:,.2f} ㎡）'
         else:
             s2_status = 'PASSED'
-            msg_s2 = f'拓扑有效，已转 CGCS2000 Albers 等面积投影（面积 {original_area_m2:,.2f} ㎡）'
+            msg_s2 = f'拓扑有效，已转 WGS84 Albers 等面积投影（面积 {original_area_m2:,.2f} ㎡）'
         logs.append(f'[Step2 {s2_status}] {msg_s2}')
 
         qc_record = {
@@ -995,7 +1034,7 @@ def _run_audit_pipeline(
             'topology_valid_raw': topo_valid_raw,
             'topology_issue': topo_issue,
             'repair_applied': repaired,
-            'projection_crs': 'CGCS2000_Albers',
+            'projection_crs': 'WGS84_Albers',
         }
         _cache_put(_STAGE12_CACHE, stage12_key, {
             'msg_s1': msg_s1,
@@ -1245,7 +1284,7 @@ def _build_dashboard_summary(ledger: Dict[str, Any]) -> Dict[str, Any]:
 
 def _generate_diagnostic_reply(record: Optional[Dict[str, Any]], action_note: str = '') -> str:
     """基于真实账本与压占结果生成简明专业的中文诊断建议。"""
-    disclaimer = '（口径说明：面积与缓冲距离基于 CGCS2000 Albers 等面积投影估算，当前结果未含路网、地形坡度及规划退距等其他因子。）'
+    disclaimer = '（口径说明：面积与缓冲距离基于 WGS84 Albers 等面积投影估算，当前结果未含路网、地形坡度及规划退距等其他因子。）'
     if not record:
         return f'当前尚无已完成的预审批次，请先上传红线或载入测试样例执行预审。{disclaimer}'
 
